@@ -1,0 +1,10 @@
+Embedded 
+
+Memcpy Implementation 
+Function pointers prototype 
+Endianness 
+Number of set bits Optimized way ( n& n-1 , one`s complement) 
+Structure padding size 
+malloc vs calloc  ( vmalloc ) 
+
+Ref — https://github.com/MEHDI021UK/Embedded_C_Tutorial-Everythings-you-need-to-know-/blob/main/Full-Embedded-C-Notes.md#1-bitwise-operators
