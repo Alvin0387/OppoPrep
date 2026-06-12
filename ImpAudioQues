@@ -2,8 +2,11 @@ Audio
 
 1> What are the various layers  from audiohal to ALSA to setup device routing
 
+C:\Users\admin\Downloads\Prashanth_DOC\AF-AP\Device_Routing
+
 
 2> On what basis AF decides which thread to create.  
+
 The type of thread it creates is primarily determined by the output/input profile selected by AudioPolicyManager and the flags/attributes of the audio stream.
 flag AUDIO_OUTPUT_FLAG_DIRECTT, AUDIO_OUTPUT_FLAG_DEEP_BUFFER, AUDIO_OUTPUT_FLAG_COMPRESSED
 
@@ -11,9 +14,38 @@ For recording --
 RecordThread for normal capture.
 MmapCaptureThread for MMAP/AAudio low-latency capture.
 
+Decision Flow
+An app requests audio playback through AudioTrack.
+AudioPolicyManager chooses an output device/profile based on:
+Audio attributes (media, voice call, alarm, etc.)  --   Sample rate,Channel mask,Audio format
+Requested output flags (FAST, DIRECT, OFFLOAD, MMAP_NOIRQ, etc.)
+Available hardware capabilities
+AudioFlinger opens the output through the Audio HAL.
+Based on the output flags and configuration, AudioFlinger instantiates the appropriate thread type.
+
+if (flags & AUDIO_OUTPUT_FLAG_COMPRESS_OFFLOAD)
+    create OffloadThread;
+else if (flags & AUDIO_OUTPUT_FLAG_DIRECT)
+    create DirectOutputThread;
+else if (flags & AUDIO_OUTPUT_FLAG_MMAP_NOIRQ)
+    create MmapPlaybackThread;
+else
+    create MixerThread;
 
 
-( Dolby stream and Multichannel stream are toggling how AF thread and how HAL will handle)
+
+Q. -- Dolby stream and Multichannel stream are toggling how AF thread and how HAL will handle)
+
+So for Dolby vs multichannel transitions:
+
+AudioPolicyManager decides which output profile matches the stream.
+The profile's flags (DIRECT, OFFLOAD, etc.) determine the AudioFlinger thread type.
+The HAL then decides how the data is physically rendered or passed through (PCM rendering, IEC61937 encapsulation, Dolby passthrough, DSP processing, etc.).
+
+In practice, Dolby passthrough almost always ends up on a DirectOutputThread, while multichannel PCM may use either MixerThread or DirectOutputThread depending on the device's 
+audio policy configuration and HAL capabilities.
+   
+
 3> What interfaces are exposed from Audio HAL to Audio framework
 4> HIDL vs AIDL -- https://source.android.com/docs/core/audio/aidl-hidl-comp.
 
