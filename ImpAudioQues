@@ -1,7 +1,18 @@
 Audio 
 
 1> What are the various layers  from audiohal to ALSA to setup device routing
+
+
 2> On what basis AF decides which thread to create.  
+The type of thread it creates is primarily determined by the output/input profile selected by AudioPolicyManager and the flags/attributes of the audio stream.
+flag AUDIO_OUTPUT_FLAG_DIRECTT, AUDIO_OUTPUT_FLAG_DEEP_BUFFER, AUDIO_OUTPUT_FLAG_COMPRESSED
+
+For recording --  
+RecordThread for normal capture.
+MmapCaptureThread for MMAP/AAudio low-latency capture.
+
+
+
 ( Dolby stream and Multichannel stream are toggling how AF thread and how HAL will handle)
 3> What interfaces are exposed from Audio HAL to Audio framework
 4> HIDL vs AIDL -- https://source.android.com/docs/core/audio/aidl-hidl-comp.
@@ -9,7 +20,17 @@ Audio
 5> USB Tx - ADSP will involve or not  — As per logs yes 
    USB Rx - ADSP will involve or not  — As per logs yes
 
-
-
 6> BT flow will go throught ADSP or not ? 
 
+7> Describe end-to-end Android audio playback flow from app to speaker.
+
+Check qualcomm doc for full flow.
+
+App 
+|
+Media ( Decoding/Encoding ) 
+|
+Audiotrack  --AIDL(IAUDIOTRACK/IAUDIOFLINGER)    AudioTrack.java  android_media_AudioTrack.cpp  IAudioTrack.aidl
+|             samsple rate, channel , BitDepth 
+|
+-->   AF      --           IAudioFlinger.cpp
